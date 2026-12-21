@@ -65,12 +65,23 @@ export function AuthProvider({ children }) {
     [saveSession]
   );
 
+  const registerProfessor = useCallback(
+    async (payload) => {
+      const res = await api.post('/auth/register-professor', payload);
+      saveSession(res.data.token, res.data.user);
+      return res.data.user;
+    },
+    [saveSession]
+  );
+
   const logout = useCallback(() => {
     clearSession();
   }, [clearSession]);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, register, registerProfessor, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

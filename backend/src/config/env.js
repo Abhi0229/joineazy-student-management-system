@@ -28,5 +28,6 @@ export const env = {
   adminName: process.env.ADMIN_NAME || 'Dr. Meera Nair',
   adminEmail: (process.env.ADMIN_EMAIL || 'admin@joineazy.edu').trim().toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || 'Admin@12345',
+  professorInviteCode: process.env.PROFESSOR_INVITE_CODE || 'JOINEAZY-FACULTY-2026',
   seedDemoData: process.env.SEED_DEMO_DATA === 'true',
 };

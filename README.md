@@ -31,7 +31,7 @@ Students form groups, invite classmates by email or student ID (with accept/decl
 - Track each group's completion visually with **progress bars** and **"All Caught Up"** badges.
 
 ### Admin (Professor) Role
-- Sign in via a seeded administrator account (no public admin registration endpoint).
+- Sign in via a seeded administrator account **or** register with a server-side **Faculty Access Code** (`PROFESSOR_INVITE_CODE`) so students cannot self-escalate to admin.
 - Create, edit, and delete assignments (title, description, due date, OneDrive link).
 - Allocate assignments to **all students/groups** or **specific groups**.
 - Monitor **group-wise** and **student-wise** submission confirmations in a tabbed tracker.
@@ -198,6 +198,7 @@ erDiagram
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Public | Register a new **student** account (`role` always forced server-side) |
+| `POST` | `/api/auth/register-professor` | Invite Code | Register a new **professor** account (`PROFESSOR_INVITE_CODE` required) |
 | `POST` | `/api/auth/login` | Public | Log in (student or admin) and receive a JWT |
 | `GET` | `/api/auth/me` | Authenticated | Return current authenticated user |
 
@@ -301,7 +302,7 @@ When `SEED_DEMO_DATA=true` is set in `backend/.env`:
 
 1. **Raw Parameterized SQL (`pg`)**: Zero ORM magic; every query uses `$1, $2` placeholders to eliminate SQL injection.
 2. **UUID Primary Keys**: Built-in `gen_random_uuid()` avoids sequential ID enumeration (`1, 2, 3`).
-3. **Server-Side RBAC & Role Enforcement**: Public signup always hardcodes `role = 'student'`. Every protected endpoint verifies both the live DB user and role.
+3. **Server-Side RBAC & Protected Faculty Registration**: Public student signup always hardcodes `role = 'student'`. Professor signup requires a server-side `PROFESSOR_INVITE_CODE` verified with constant-time comparison (`crypto.timingSafeEqual`). Every protected endpoint verifies both the live DB user and role.
 4. **Invitation Consent Workflow**: Adding a student creates a `pending` invite instead of forcibly enrolling them.
 5. **Two-Step Confirmation Enforced on Backend Too**: `POST /api/submissions/confirm` strictly validates both `stepOneConfirmed: true` and `stepTwoConfirmed: true` via Zod so the UI flow cannot be bypassed via direct API calls.
 6. **Pure-JS `bcryptjs`**: Avoids native C++ build failures across Windows and Alpine Linux containers.

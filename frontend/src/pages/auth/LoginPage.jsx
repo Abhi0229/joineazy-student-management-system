@@ -162,9 +162,14 @@ export default function LoginPage() {
             </form>
 
             {isProfessor ? (
-              <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-                Professor accounts are provisioned by the system administrator to prevent
-                unauthorized access to course controls.
+              <p className="mt-5 text-center text-sm text-slate-600">
+                New professor?{' '}
+                <Link
+                  to="/register?role=professor"
+                  className="font-semibold text-brand-600 hover:text-brand-700 hover:underline"
+                >
+                  Create a faculty account
+                </Link>
               </p>
             ) : (
               <p className="mt-5 text-center text-sm text-slate-600">
