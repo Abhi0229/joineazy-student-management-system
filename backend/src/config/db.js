@@ -8,7 +8,7 @@ export const pool = new Pool({
   ssl: env.dbSsl ? { rejectUnauthorized: false } : false,
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 20000,
 });
 
 // Log unexpected errors on idle clients so they never silently crash the app.
