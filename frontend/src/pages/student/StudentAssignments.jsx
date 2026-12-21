@@ -26,6 +26,7 @@ export default function StudentAssignments() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null); // { assignment, group }
+  const [filter, setFilter] = useState('all');
 
   const loadAssignments = useCallback(async () => {
     setError('');
@@ -72,27 +73,67 @@ export default function StudentAssignments() {
 
   if (loading) return <LoadingSpinner label="Loading assignments..." />;
 
+  const counts = {
+    all: assignments.length,
+    pending: assignments.filter((a) => a.overallStatus !== 'confirmed').length,
+    confirmed: assignments.filter((a) => a.overallStatus === 'confirmed').length,
+  };
+  const visibleAssignments = assignments.filter((a) => {
+    if (filter === 'confirmed') return a.overallStatus === 'confirmed';
+    if (filter === 'pending') return a.overallStatus !== 'confirmed';
+    return true;
+  });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Assignments</h1>
-        <p className="mt-0.5 text-sm text-slate-600">
-          Upload your work via the OneDrive link, then complete the two-step confirmation for your
-          group.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Assignments</h1>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Upload your work via the OneDrive link, then complete the two-step confirmation for your
+            group.
+          </p>
+        </div>
+
+        {assignments.length > 0 && (
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+            {[
+              { id: 'all', label: `All (${counts.all})` },
+              { id: 'pending', label: `Pending (${counts.pending})` },
+              { id: 'confirmed', label: `Confirmed (${counts.confirmed})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                  filter === tab.id
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <ErrorBanner message={error} />
 
-      {assignments.length === 0 ? (
+      {visibleAssignments.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title="No assignments yet"
-          description="Assignments posted by your professor for all students or your groups will appear here."
+          title={assignments.length === 0 ? 'No assignments yet' : 'No matching assignments'}
+          description={
+            assignments.length === 0
+              ? 'Assignments posted by your professor for all students or your groups will appear here.'
+              : 'Try switching the status filter above to see all assignments.'
+          }
         />
       ) : (
         <div className="space-y-4">
-          {assignments.map((assignment) => (
+          {visibleAssignments.map((assignment) => (
             <article
               key={assignment.id}
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
