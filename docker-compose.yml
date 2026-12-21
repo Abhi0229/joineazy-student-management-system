@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: joineazy_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-joineazy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-joineazy_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-joineazy_db}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - joineazy_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-joineazy} -d ${POSTGRES_DB:-joineazy_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: joineazy_backend
+    restart: unless-stopped
+    profiles: ["full"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-joineazy}:${POSTGRES_PASSWORD:-joineazy_dev_password}@db:5432/${POSTGRES_DB:-joineazy_db}
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_long_random_secret_before_deploying}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      ADMIN_NAME: ${ADMIN_NAME:-Dr. Meera Nair}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@joineazy.edu}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000/api}
+    container_name: joineazy_frontend
+    restart: unless-stopped
+    profiles: ["full"]
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  joineazy_pgdata:
