@@ -2,6 +2,13 @@
 
 A role-based full-stack web application built for **Joineazy Technical Task Assignment (Task 1)**.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://joineazy-portal.vercel.app
+- **Backend API (Vercel Serverless + Express):** https://joineazy-api-mu.vercel.app/api/health
+- **Database:** Managed PostgreSQL 16 (Neon)
+- **GitHub Repository:** https://github.com/Abhi0229/joineazy-student-management-system
+
 Students form groups, invite classmates by email or student ID (with accept/decline consent), access professor-provided OneDrive submission links, confirm submissions through a **two-step verification workflow**, and track their group's progress visually with progress bars and completion badges. Professors (Admins) create and allocate assignments, monitor group-wise and student-wise confirmations, and view real-time analytics directly from PostgreSQL.
 
 > **Important Limitation:** Joineazy records a group's **self-reported submission confirmation**. It does **not** connect to the Microsoft OneDrive API or verify whether a file was physically uploaded inside OneDrive. This limitation is clearly disclosed in the UI during confirmation.
