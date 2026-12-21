@@ -129,8 +129,8 @@ router.get(
         r.assigned_count > 0 ? Math.round((r.submitted_count / r.assigned_count) * 100) : 0,
     }));
 
-    const totalExpectedSubmissions = assignmentStats.reduce((sum, a) => sum + a.expected_groups, 0);
-    const submittedGroupsCount = assignmentStats.reduce((sum, a) => sum + a.submitted_groups, 0);
+    const totalExpectedSubmissions = assignmentStats.reduce((sum, a) => sum + a.expectedGroups, 0);
+    const submittedGroupsCount = assignmentStats.reduce((sum, a) => sum + a.submittedGroups, 0);
     const pendingGroupsCount = Math.max(0, totalExpectedSubmissions - submittedGroupsCount);
 
     res.status(200).json({
